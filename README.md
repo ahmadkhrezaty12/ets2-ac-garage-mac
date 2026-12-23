@@ -1,7 +1,7 @@
 # الكراج (Garage): ETS2 and Assetto Corsa launcher and dashboard for the Mac
 
 A small SwiftUI launcher for the Windows versions of **Euro Truck Simulator 2**
-and **Assetto Corsa** under CrossOver or Sikarugir, plus a **phone dashboard**
+and **Assetto Corsa** under Wine (CrossOver or the free Sikarugir), plus a **phone dashboard**
 for ETS2. The interface is in Arabic. Experimental, built for one setup and
 shared in case it helps. Not affiliated with SCS Software, Kunos, CodeWeavers or
 Sikarugir, and it contains no game files.
@@ -57,7 +57,7 @@ GPL-3.0 ([LICENSE](LICENSE)). `dash/web/proj.js` is ported from
 ## العربية
 
 تطبيق صغير للماك بيشغّل نسخ الويندوز من **ETS2** و**Assetto Corsa** عن طريق
-CrossOver أو Sikarugir، ومعه **شاشة عدادات على الموبايل** لـ ETS2.
+Wine (‏CrossOver أو Sikarugir المجاني)، ومعه **شاشة عدادات على الموبايل** لـ ETS2.
 
 - بتختار الدقة والشاشة، وبـ Assetto بتختار السيارة والحلبة وبتفوت دغري.
 - بيشغّل برنامج الفورس فيدباك تبع مقود PXN V10 Pro وبيضبط قوته.

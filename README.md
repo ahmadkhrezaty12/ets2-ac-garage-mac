@@ -16,7 +16,7 @@ Sikarugir, and it contains no game files.
 - Serves a live ETS2 dashboard to a phone on the same network: speed, gear,
   fuel, job and a moving map
 
-[PXN V10 Pro force feedback daemon]: https://github.com/renaudallard/crossover-wheel
+[PXN V10 Pro force feedback daemon]: https://github.com/ahmadkhrezaty12/pxn-v10-pro-mac-ffb
 
 ## Build
 

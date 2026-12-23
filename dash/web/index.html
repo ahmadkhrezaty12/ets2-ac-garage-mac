@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لوحة الشاحنة">
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>لوحة الشاحنة</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="dash">
+
+<header class="bar">
+  <div class="lamps" id="lamps">
+    <span class="lamp blink" id="L-lb" title="غماز يسار">◀</span>
+    <span class="lamp" id="L-low" title="أضواء">●</span>
+    <span class="lamp blue" id="L-high" title="عالي">≣</span>
+    <span class="lamp red" id="L-pbrake" title="فرامل اليد">P</span>
+    <span class="lamp amber" id="L-mbrake" title="فرامل المحرك">EB</span>
+    <span class="lamp amber" id="L-ret" title="ريتاردر">R0</span>
+    <span class="lamp amber" id="L-beacon" title="ضو التحذير">✺</span>
+    <span class="lamp red" id="L-hazard" title="الفلاشر">⚠</span>
+    <span class="lamp red" id="L-air" title="ضغط الهوا">AIR</span>
+    <span class="lamp blink" id="L-rb" title="غماز يمين">▶</span>
+  </div>
+  <div class="clock" id="clock">--:--</div>
+  <button class="fs" id="fs" title="ملء الشاشة">⛶</button>
+  <nav class="tabs" id="tabs">
+    <button data-v="dash">عدّادات</button>
+    <button data-v="split">مقسوم</button>
+    <button data-v="map">خريطة</button>
+    <button data-v="mirror">مراية</button>
+  </nav>
+</header>
+
+<main>
+  <section class="dash" id="dash">
+    <div class="gauge gear-box">
+      <div class="label">الغيار</div>
+      <div class="gear ltr" id="gear">N</div>
+      <div class="rpm" id="rpmbar"></div>
+      <div class="sub ltr"><span id="rpm">0</span> rpm</div>
+    </div>
+
+    <div class="gauge speed-box">
+      <div class="limit" id="limit"><span id="limitv">–</span></div>
+      <div class="speed ltr" id="speed">0</div>
+      <div class="unit">كم/س</div>
+      <div class="cruise" id="cruise">مثبّت السرعة <b class="ltr" id="cruisev"></b></div>
+    </div>
+
+    <div class="gauge fuel-box">
+      <div class="label">البنزين</div>
+      <div class="big ltr"><span id="fuelpct">0</span><small>%</small></div>
+      <div class="meter"><i id="fuelbar"></i></div>
+      <div class="sub">بيوصّل <b class="ltr" id="range">0</b> كم</div>
+      <div class="sub dim">معدّل <b class="ltr" id="avg">0</b> ل/100</div>
+    </div>
+
+    <div class="card job" id="job">
+      <div class="route">
+        <div><div class="label">من</div><div class="city" id="from">—</div><div class="co" id="fromCo"></div></div>
+        <div class="arrow">←</div>
+        <div><div class="label">إلى</div><div class="city" id="to">—</div><div class="co" id="toCo"></div></div>
+      </div>
+      <div class="cargo" id="cargo">ما في حمولة</div>
+      <div class="stats">
+        <div><div class="label">باقي</div><b class="ltr" id="navd">–</b><small>كم</small></div>
+        <div><div class="label">بتوصل</div><b class="ltr" id="eta">–</b></div>
+        <div><div class="label">باقي للتسليم</div><b class="ltr" id="due">–</b></div>
+        <div><div class="label">الأجرة</div><b class="ltr" id="income">–</b></div>
+      </div>
+    </div>
+
+    <div class="card side">
+      <div class="row"><span class="label">النوم بعد</span><b class="ltr" id="rest">–</b></div>
+      <div class="row"><span class="label">ضرر الشاحنة</span><b class="ltr" id="wear">–</b></div>
+      <div class="row"><span class="label">ضرر الحمولة</span><b class="ltr" id="cdmg">–</b></div>
+      <div class="row"><span class="label">حرارة المي</span><b class="ltr" id="water">–</b></div>
+      <div class="row truck" id="truck"></div>
+    </div>
+  </section>
+
+  <section class="mapwrap" id="mapwrap">
+    <div id="map"></div>
+    <div class="maphud" id="maphud">
+      <div class="m-limit" id="mlimit">–</div>
+      <div class="m-speed ltr" id="mspeed">0</div>
+      <div class="m-gear ltr" id="mgear">N</div>
+      <div class="m-nav"><span id="mnav">–</span></div>
+    </div>
+    <div class="mapbtns">
+      <button id="zin">+</button>
+      <button id="zout">−</button>
+      <button id="follow" title="طريقة التتبع">⬆</button>
+    </div>
+    <button class="recenter" id="recenter" hidden>رجّع عالشاحنة</button>
+  </section>
+</main>
+
+<section class="mirror" id="mirror">
+  <img id="mirrorImg" alt="">
+  <div class="mirror-empty" id="mirrorEmpty" hidden>
+    <div>ما حدّدت مكان هالمراية لسا.</div>
+    <div class="dim small">وقّف اللعبة (Esc) وإنت بكاميرا الكابينة، وبعدين اكبس «حدّد».</div>
+  </div>
+  <div class="mirror-bar">
+    <button data-side="left">يسار</button>
+    <button data-side="right">يمين</button>
+    <button data-side="rear">ضهر</button>
+    <button id="mflip" title="اقلب الصورة">⇋</button>
+    <button id="mpick">حدّد</button>
+    <button id="mback">✕</button>
+  </div>
+  <div class="picker" id="picker" hidden>
+    <div class="picker-head">اسحب بإصبعك مستطيل حوالين المراية</div>
+    <div class="picker-stage" id="pstage"><img id="snap" alt=""><div class="sel" id="sel" hidden></div></div>
+    <div class="picker-btns">
+      <button id="psave" disabled>احفظ</button>
+      <button id="pretake">صورة جديدة</button>
+      <button id="pcancel">إلغاء</button>
+    </div>
+  </div>
+</section>
+
+<div class="offline" id="offline">
+  <div class="offline-box">
+    <div class="big-ico">🚛</div>
+    <div id="offline-msg">ناطر اللعبة…</div>
+    <div class="dim small">شغّل ETS2 من الكراج، وخلّي الموبايل عنفس الواي فاي.</div>
+    <button id="wake">إبقاء الشاشة شاعلة</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/pmtiles.js"></script>
+<script src="proj.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

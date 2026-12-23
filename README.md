@@ -1,4 +1,4 @@
-# الكراج (Garage): ETS2 and Assetto Corsa launcher and dashboard for the Mac
+# Garage (الكراج): ETS2 and Assetto Corsa launcher and dashboard for the Mac
 
 A small SwiftUI launcher for the Windows versions of **Euro Truck Simulator 2**
 and **Assetto Corsa** under Wine (CrossOver or the free Sikarugir), plus a **phone dashboard**
